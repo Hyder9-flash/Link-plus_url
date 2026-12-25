@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkPulse — URL Shortener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: rgba(17, 24, 39, 0.78);
+      --surface-solid: #111827;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.18) 0px, transparent 50%),
+        radial-gradient(at 85% 20%, rgba(16, 185, 129, 0.12) 0px, transparent 45%),
+        radial-gradient(at 50% 90%, rgba(139, 92, 246, 0.12) 0px, transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 880px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .user-pill strong {
+      color: var(--text);
+    }
+
+    /* Glass Cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Auth Card */
+    .auth-wrapper {
+      max-width: 420px;
+      margin: 4rem auto 0;
+    }
+
+    .auth-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      text-align: center;
+    }
+
+    .auth-subtitle {
+      font-size: 0.92rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.55rem;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    /* Forms & Inputs */
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"] {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: none;
+      border-radius: 12px;
+      padding: 0.8rem 1.35rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-top: 0.35rem;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-copy {
+      background: rgba(99, 102, 241, 0.14);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-copy:hover {
+      background: rgba(99, 102, 241, 0.25);
+    }
+
+    /* Dashboard */
+    .shorten-form {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .shorten-form input {
+      flex: 1;
+    }
+
+    .result-banner {
+      margin-top: 1.25rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .result-banner a {
+      color: #34d399;
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .result-banner a:hover {
+      text-decoration: underline;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.4rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+
+    /* Table */
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .table-header h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.9rem 0.65rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .short-link {
+      color: #a5b4fc;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .short-link:hover {
+      text-decoration: underline;
+    }
+
+    .orig-url {
+      color: var(--muted);
+      max-width: 300px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .click-badge {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 2.5rem 1rem;
+      font-size: 0.92rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 0.75rem 1.15rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .shorten-form {
+        flex-direction: column;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <span>LinkPulse</span>
+      </div>
+
+      <div id="user-bar" class="user-bar hidden">
+        <span class="user-pill">Signed in as <strong id="display-username"></strong></span>
+        <button class="btn btn-ghost" onclick="logout()">Log out</button>
+      </div>
+    </header>
+
+    <!-- AUTH VIEW -->
+    <section id="auth-view" class="auth-wrapper">
+      <div class="card">
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Shorten links and track clicks in real time.</p>
+
+        <div class="tabs">
+          <button id="tab-login" class="tab-btn active" onclick="switchTab('login')">Log In</button>
+          <button id="tab-register" class="tab-btn" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuth(event)">
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" type="text" placeholder="hyder" required autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-full">Log In</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="app-view" class="hidden">
+      <!-- Shorten Card -->
+      <div class="card">
+        <label for="long-url" style="font-size: 0.95rem; color: var(--text); font-weight: 600;">Paste a long URL</label>
+        <form class="shorten-form" onsubmit="shortenUrl(event)">
+          <input id="long-url" type="url" placeholder="https://example.com/some/very/long/link" required />
+          <button type="submit" class="btn btn-primary">Shorten URL</button>
+        </form>
+
+        <div id="result-banner" class="result-banner hidden">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--muted); display: block;">Your short link is ready:</span>
+            <a id="new-short-link" href="#" target="_blank"></a>
+          </div>
+          <button class="btn btn-copy" onclick="copyText(document.getElementById('new-short-link').href)">Copy</button>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Links</div>
+          <div id="total-links" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Clicks</div>
+          <div id="total-clicks" class="stat-value">0</div>
+        </div>
+      </div>
+
+      <!-- Links Table -->
+      <div class="card">
+        <div class="table-header">
+          <h2>Your Shortened Links</h2>
+          <button class="btn btn-ghost" onclick="loadStats()">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Short Link</th>
+                <th>Original URL</th>
+                <th>Clicks</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="links-tbody">
+              <tr><td colspan="4" class="empty-state">Loading your links...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let authMode = 'login';
+
+    function getToken() {
+      return localStorage.getItem('lp_token');
+    }
+
+    function getUsername() {
+      return localStorage.getItem('lp_user');
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.className = 'toast';
+      }, 2800);
+    }
+
+    function switchTab(mode) {
+      authMode = mode;
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Log In' : 'Create Account';
+      document.querySelector('.auth-title').textContent = mode === 'login' ? 'Welcome back' : 'Create an account';
+    }
+
+    function renderView() {
+      const token = getToken();
+      const authView = document.getElementById('auth-view');
+      const appView = document.getElementById('app-view');
+      const userBar = document.getElementById('user-bar');
+
+      if (token) {
+        authView.classList.add('hidden');
+        appView.classList.remove('hidden');
+        userBar.classList.remove('hidden');
+        document.getElementById('display-username').textContent = getUsername() || 'User';
+        loadStats();
+      } else {
+        authView.classList.remove('hidden');
+        appView.classList.add('hidden');
+        userBar.classList.add('hidden');
+      }
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const endpoint = authMode === 'login' ? '/api/login' : '/api/register';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.detail || 'Authentication failed');
+        }
+
+        if (authMode === 'register') {
+          showToast('Account created! Now log in.');
+          switchTab('login');
+          document.getElementById('password').value = '';
+        } else {
+          localStorage.setItem('lp_token', data.access_token);
+          localStorage.setItem('lp_user', data.username);
+          showToast('Welcome, ' + data.username + '!');
+          renderView();
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('lp_token');
+      localStorage.removeItem('lp_user');
+      document.getElementById('result-banner').classList.add('hidden');
+      renderView();
+      showToast('Logged out.');
+    }
+
+    async function shortenUrl(e) {
+      e.preventDefault();
+      const input = document.getElementById('long-url');
+      const url = input.value.trim();
+
+      try {
+        const res = await fetch('/shorten', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + getToken()
+          },
+          body: JSON.stringify({ url })
+        });
+
+        if (res.status === 401) {
+          logout();
+          throw new Error('Session expired. Please log in again.');
+        }
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Failed to shorten URL');
+        }
+
+        const fullShortUrl = `${window.location.origin}/${data.short_code}`;
+        const linkEl = document.getElementById('new-short-link');
+        linkEl.href = fullShortUrl;
+        linkEl.textContent = fullShortUrl;
+        document.getElementById('result-banner').classList.remove('hidden');
+
+        input.value = '';
+        showToast('Short URL created!');
+        loadStats();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadStats() {
+      const tbody = document.getElementById('links-tbody');
+      try {
+        const res = await fetch('/api/stats', {
+          headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+
+        if (res.status === 401) {
+          logout();
+          return;
+        }
+
+        const rows = await res.json();
+        document.getElementById('total-links').textContent = rows.length;
+        const totalClicks = rows.reduce((sum, r) => sum + (r.clicks || 0), 0);
+        document.getElementById('total-clicks').textContent = totalClicks;
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No links yet. Paste a URL above to create your first one!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(row => {
+          const shortUrl = `${window.location.origin}/${row.short_code}`;
+          return `
+            <tr>
+              <td><a class="short-link" href="${shortUrl}" target="_blank" onclick="setTimeout(loadStats, 400)">/${row.short_code}</a></td>
+              <td><span class="orig-url" title="${escapeHtml(row.original_url)}">${escapeHtml(row.original_url)}</span></td>
+              <td><span class="click-badge">${row.clicks}</span></td>
+              <td style="text-align: right;">
+                <button class="btn btn-copy" onclick="copyText('${shortUrl}')">Copy</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Could not load links. Make sure the backend is running.</td></tr>';
+      }
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied to clipboard!');
+      } catch {
+        showToast('Copy failed', true);
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Boot
+    renderView();
+  </script>
+</body>
+</html>
