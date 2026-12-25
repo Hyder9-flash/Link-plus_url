@@ -26,14 +26,16 @@ Each user gets an isolated dashboard to shorten links .
 ---
 
 ## Project Structure
-url_shorten/
-├── static/
-│   └── index.html       # Frontend UI
-├── auth.py              # Password hashing, JWT creation & verification
-├── base62.py            # Base62 encoding & smart slug generator
-├── db.py                # MySQL connection using environment variables
-├── main.py              # FastAPI routes (auth, shorten, stats, redirect)
-├── .env.example         # Sample environment variables template
-├── .gitignore           # Protects .env and local cache files
-├── requirements.txt     # Python dependencies
-└── README.md
+## Project Structure
+
+| File / Folder | Purpose |
+| :--- | :--- |
+| `main.py` | FastAPI app with auth, shorten, stats, and redirect routes |
+| `auth.py` | Password hashing, JWT creation, and bearer token verification |
+| `base62.py` | Base62 encoding and smart domain-based slug generator |
+| `db.py` | MySQL database connection loaded from environment variables |
+| `static/index.html` | Frontend UI for signup, login, shortening, and dashboard stats |
+| `.env.example` | Template showing required environment variables |
+| `.gitignore` | Keeps `.env` and Python cache files out of Git |
+| `requirements.txt` | Project dependencies |
+| `README.md` | Project documentation and setup guide |
